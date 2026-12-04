@@ -162,7 +162,10 @@
       n++;
     }
     S.coups++;
-    return { cases: n, glisse: S.terrain[S.py][S.px] === '=' || n > 1 };
+    // Le rendu en a besoin : on peut finir sur du sable après avoir glissé, ou
+    // s'arrêter sur une dune contre un obstacle. Seul le trajet compte.
+    S.glisse = n > 1 || S.terrain[S.py][S.px] === '=';
+    return { cases: n, glisse: S.glisse };
   };
 
   PG.prendre = function (S) {

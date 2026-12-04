@@ -89,6 +89,14 @@
     if (cle.startsWith('pingu')) pingu = true;
   }
   if (pingu) css.push('#pingu .sprite { transform: none !important; border-radius: 0 !important; }');
+  // L'image de glissade a la tête vers le bas : on la tourne selon la direction.
+  if (PG.ASSETS.pingu_glisse) {
+    css.push(
+      '#pingu.glisse[data-dir="haut"] .sprite { transform: rotate(180deg) !important; }',
+      '#pingu.glisse[data-dir="droite"] .sprite { transform: rotate(-90deg) !important; }',
+      '#pingu.glisse[data-dir="gauche"] .sprite { transform: rotate(90deg) !important; }'
+    );
+  }
   const st = document.createElement('style');
   st.id = 'assets-png';
   st.textContent = css.join('\n');

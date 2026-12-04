@@ -63,14 +63,19 @@
 
   /* ---------- Pingu ---------- */
 
+  let finGlisse = 0;
   PG.afficherPingu = function (S, cases = 1, marche = false) {
     const p = $('pingu');
     p.style.transitionDuration = cases ? `${Math.min(110 * cases, 600)}ms` : '0ms';
     p.style.transform = `translate(calc(${S.px} * var(--t)), calc(${S.py} * var(--t)))`;
     p.dataset.dir = S.dir;
     p.classList.toggle('porte', !!S.charge.firstElementChild);
-    const glisse = S.terrain[S.py][S.px] === '=';
+    // Pose « à plat ventre » seulement pendant la glissade, puis Pingu se relève.
+    const duree = cases ? Math.min(110 * cases, 600) : 0;
+    const glisse = marche && !!S.glisse;
+    clearTimeout(finGlisse);
     p.classList.toggle('glisse', glisse);
+    if (glisse) finGlisse = setTimeout(() => p.classList.remove('glisse'), duree);
     if (marche && !glisse && !reduit.matches) {
       // dandinement de pingouin (propriété rotate, indépendante de l'orientation)
       p.querySelector('.sprite').animate(

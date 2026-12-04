@@ -48,8 +48,8 @@
 
   function dimensionner() {
     const wrap = $('plateau-wrap');
-    const w = wrap.clientWidth - 24;
-    const h = wrap.clientHeight - 24;
+    const w = wrap.clientWidth - 110; // marge pour le cadre décoratif
+    const h = wrap.clientHeight - 110;
     const T0 = Math.max(20, Math.min(80, Math.floor(Math.min(w / S.cols, h / S.rows))));
     const fs = T0 / ratioCh;
     const T = mesurerCh(fs); // la tuile vaut exactement l'avance d'un caractère
