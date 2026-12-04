@@ -12,6 +12,7 @@
     <div class="titre"><strong>Le pingouin prend la page !</strong><span>Expédition Namib · Kernel Panic Systems</span></div>
     <div class="infos"><span id="lieu"></span><span id="nom-niveau"></span></div>
     <div class="thermo" id="thermo" title="Thermomètre : chaque action fait monter la température"></div>
+    <button type="button" id="bouton-tablette" aria-pressed="true" aria-controls="tablette" title="Masquer la tablette de terrain (I)">Tablette</button>
     <button type="button" id="bouton-menu" title="Échap">Carnet</button>
   </header>
 
@@ -27,7 +28,7 @@
     <div class="carte" id="carte" hidden></div>
   </main>
 
-  <aside class="tablette">
+  <aside class="tablette" id="tablette">
     <h2>Tablette de terrain</h2>
     <p class="sous">Le DOM du niveau, en direct. Ce que Pingu vise est surligné.</p>
     <pre id="arbre" class="arbre"></pre>
@@ -38,6 +39,7 @@
       <dt>E / Entrée</dt><dd>utiliser (summary, bouton, capteur, piste)</dd>
       <dt>U / ⌫</dt><dd>annuler</dd>
       <dt>R</dt><dd>recommencer</dd>
+      <dt>I</dt><dd>masquer / afficher cette tablette</dd>
       <dt>Échap</dt><dd>carnet des niveaux</dd>
     </dl>
   </aside>

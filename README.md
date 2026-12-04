@@ -29,6 +29,7 @@ Paramètres d'URL utiles : `?dev` (tous les niveaux débloqués), `?niveau=7` (a
 | E / Entrée | utiliser (`<summary>`, `<button>`, capteur, piste) |
 | U / Retour arrière | annuler |
 | R | recommencer |
+| I | masquer / afficher la tablette de terrain |
 | Échap | carnet des niveaux |
 
 ## Les mécaniques HTML

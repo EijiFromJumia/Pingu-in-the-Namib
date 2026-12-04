@@ -61,10 +61,17 @@
   }
   PG.tuiles = tuiles;
 
-  PG.finirAnimations = function (S) {
-    for (const racine of [S.niveau, S.charge]) {
-      if (racine && racine.getAnimations) {
-        racine.getAnimations({ subtree: true }).forEach((a) => a.finish());
+  /* Une transformation en cours (FLIP, secousse, entrée du plateau) fausserait
+   * getBoundingClientRect : on termine tout avant de mesurer. Les animations
+   * infinies (respiration de Pingu, curseur) ne déplacent rien et sont ignorées. */
+  PG.finirAnimations = function () {
+    const plateau = document.getElementById('plateau');
+    if (!plateau || !plateau.getAnimations) return;
+    for (const a of plateau.getAnimations({ subtree: true })) {
+      try {
+        if (a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch {
+        /* animation non terminable : sans effet sur la mise en page */
       }
     }
   };

@@ -50,7 +50,7 @@
     const wrap = $('plateau-wrap');
     const w = wrap.clientWidth - 24;
     const h = wrap.clientHeight - 24;
-    const T0 = Math.max(20, Math.min(64, Math.floor(Math.min(w / S.cols, h / S.rows))));
+    const T0 = Math.max(20, Math.min(80, Math.floor(Math.min(w / S.cols, h / S.rows))));
     const fs = T0 / ratioCh;
     const T = mesurerCh(fs); // la tuile vaut exactement l'avance d'un caractère
     const pl = $('plateau');
@@ -63,6 +63,7 @@
   /* ---------- Niveaux ---------- */
   PG.charger = function (i, { sansCarte = false } = {}) {
     S.i = i;
+    S.chargement = (S.chargement || 0) + 1; // invalide une carte de victoire encore en attente
     const tpl = PG.NIVEAUX[i];
     const niv = document.createElement('section');
     niv.className = 'niveau';
@@ -85,6 +86,7 @@
       par: parseInt(tpl.dataset.par || '0', 10),
     });
     S.charge.replaceChildren();
+    $('pingu').classList.remove('decolle');
     // Le joueur ne contrôle que Pingu : pas de focus ni de clic sur les éléments du niveau.
     niv.querySelectorAll('button, input, summary').forEach((e) => (e.tabIndex = -1));
     // texte affiché par .mot::after (le vrai texte sert à la mise en page)
@@ -94,7 +96,9 @@
     dimensionner();
     S.monde = PG.scanner(S);
     S.depart = PG.snapshot(S);
+    PG.oublierArbre();
     PG.rendre(S, 0);
+    PG.entreePlateau();
 
     $('lieu').textContent = `Jour ${i + 1} · ${tpl.dataset.lieu}`;
     $('nom-niveau').textContent = tpl.dataset.titre;
@@ -102,10 +106,13 @@
     if (!sansCarte) {
       PG.carte(
         S,
-        `<p class="sur">Jour ${i + 1} · ${tpl.dataset.lieu}</p><h1>${tpl.dataset.titre}</h1><p>${tpl.dataset.bot}</p>`,
+        // dataset.bot contient « <ul> » en clair : on le formate (échappé), jamais en HTML brut
+        `<p class="sur">Jour ${i + 1} · ${PG.formater(tpl.dataset.lieu)}</p>
+         <h1>${PG.formater(tpl.dataset.titre)}</h1><p>${PG.formater(tpl.dataset.bot || '')}</p>`,
         () => PG.fermerCarte(S)
       );
     } else {
+      $('carte').hidden = true;
       S.mode = 'jeu';
     }
   };
@@ -118,8 +125,10 @@
     const glacons = '<i class="glacon"></i>'.repeat(cubes) + '<i class="glacon eteint"></i>'.repeat(3 - cubes);
     $('pingu').classList.add('decolle');
     const dernier = S.i === PG.NIVEAUX.length - 1;
+    const chargement = S.chargement;
     setTimeout(
       () =>
+        chargement === S.chargement &&
         PG.carte(
           S,
           `<p class="sur">Extraction réussie</p><h1>${dernier ? 'Mission accomplie !' : 'Pingu est à l’abri'}</h1>
@@ -156,7 +165,7 @@
         PG.bump();
         duree = 80;
       } else {
-        PG.rendre(S, m.cases);
+        PG.rendre(S, m.cases, true);
         duree = 95 * m.cases;
         return duree;
       }
@@ -245,6 +254,11 @@
     else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') cmd = { utiliser: true };
     else if (e.code === 'Backspace' || e.code === 'KeyU') cmd = { annuler: true };
     else if (e.code === 'KeyR') cmd = { recommencer: true };
+    else if (e.code === 'KeyI') {
+      e.preventDefault();
+      PG.basculerTablette();
+      return;
+    }
     else if (e.code === 'Escape') {
       e.preventDefault();
       PG.ouvrirMenu();
@@ -260,8 +274,8 @@
   PG.ouvrirMenu = function () {
     const items = PG.NIVEAUX.map((t, i) => {
       const ok = debloque(i);
-      return `<li><button type="button" data-i="${i}" ${ok ? '' : 'disabled'}>
-        <span>${i + 1}. ${t.dataset.titre}</span><small>${ok ? t.dataset.lieu : 'verrouillé'}</small></button></li>`;
+      return `<li style="--i:${i}"><button type="button" data-i="${i}" ${ok ? '' : 'disabled'}>
+        <span>${i + 1}. ${PG.formater(t.dataset.titre)}</span><small>${ok ? PG.formater(t.dataset.lieu) : 'verrouillé'}</small></button></li>`;
     }).join('');
     const c = $('carte');
     c.innerHTML = `<div class="carte-corps menu"><h1>Carnet d’expédition</h1><ol class="niveaux">${items}</ol>
@@ -279,15 +293,42 @@
     const b = e.target.closest('button[data-i]');
     if (b) PG.charger(+b.dataset.i);
   });
-  $('bouton-menu').addEventListener('click', () => PG.ouvrirMenu());
+  $('bouton-menu').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    PG.ouvrirMenu();
+  });
+
+  /* ---------- Tablette de terrain : afficher / masquer ---------- */
+  PG.basculerTablette = function (visible = document.body.classList.contains('sans-tablette')) {
+    document.body.classList.toggle('sans-tablette', !visible);
+    const b = $('bouton-tablette');
+    b.setAttribute('aria-pressed', String(visible));
+    b.title = (visible ? 'Masquer' : 'Afficher') + ' la tablette de terrain (I)';
+    try {
+      localStorage.setItem('pingu-tablette', visible ? '1' : '0');
+    } catch {}
+  };
+  $('bouton-tablette').addEventListener('click', (e) => {
+    PG.basculerTablette();
+    e.currentTarget.blur(); // sinon Espace/Entrée réactiveraient le bouton au lieu de jouer
+  });
+  try {
+    if (localStorage.getItem('pingu-tablette') === '0') PG.basculerTablette(false);
+  } catch {}
 
   /* ---------- Démarrage ---------- */
-  window.addEventListener('resize', () => {
-    if (!S.niveau) return;
-    dimensionner();
-    S.monde = PG.scanner(S);
-    PG.rendre(S, 0);
-  });
+  // La zone de jeu change de taille (fenêtre, tablette masquée…) : on recalcule les tuiles
+  // une fois la taille stabilisée, puis on re-scanne le DOM.
+  let attenteTaille;
+  new ResizeObserver(() => {
+    clearTimeout(attenteTaille);
+    attenteTaille = setTimeout(() => {
+      if (!S.niveau) return;
+      dimensionner();
+      S.monde = PG.scanner(S);
+      PG.rendre(S, 0);
+    }, 120);
+  }).observe($('plateau-wrap'));
 
   async function demarrer() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
