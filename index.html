@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le pingouin prend la page ! — Expédition Namib · KPS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/jeu.css">
+</head>
+<body>
+  <header class="bandeau">
+    <div class="titre"><strong>Le pingouin prend la page !</strong><span>Expédition Namib · Kernel Panic Systems</span></div>
+    <div class="infos"><span id="lieu"></span><span id="nom-niveau"></span></div>
+    <div class="thermo" id="thermo" title="Thermomètre : chaque action fait monter la température"></div>
+    <button type="button" id="bouton-menu" title="Échap">Carnet</button>
+  </header>
+
+  <main class="plateau-wrap" id="plateau-wrap">
+    <div class="plateau" id="plateau">
+      <div class="terrain-calque" id="terrain" aria-hidden="true"></div>
+      <!-- <section class="niveau"> est inséré ici : c'est le DOM du puzzle -->
+      <div class="calque-ui" id="calque-ui" aria-hidden="true"></div>
+      <div class="acteurs">
+        <div id="pingu" data-dir="bas"><div class="sprite"></div><div class="charge" id="charge"></div></div>
+      </div>
+    </div>
+    <div class="carte" id="carte" hidden></div>
+  </main>
+
+  <aside class="tablette">
+    <h2>Tablette de terrain</h2>
+    <p class="sous">Le DOM du niveau, en direct. Ce que Pingu vise est surligné.</p>
+    <pre id="arbre" class="arbre"></pre>
+    <dl class="touches">
+      <dt>←↑↓→ / ZQSD</dt><dd>se déplacer</dd>
+      <dt>Maj + flèche</dt><dd>se tourner sans avancer</dd>
+      <dt>Espace</dt><dd>prendre / poser (insère avant l’élément visé)</dd>
+      <dt>E / Entrée</dt><dd>utiliser (summary, bouton, capteur, piste)</dd>
+      <dt>U / ⌫</dt><dd>annuler</dd>
+      <dt>R</dt><dd>recommencer</dd>
+      <dt>Échap</dt><dd>carnet des niveaux</dd>
+    </dl>
+  </aside>
+
+  <footer class="bot">
+    <div class="bot-avatar" aria-hidden="true">KPS</div>
+    <p id="bot" aria-live="polite"></p>
+  </footer>
+
+  <!--
+    NIVEAUX — chaque niveau est un fragment HTML.
+    <pre class="terrain"> : # roche · . sable · = dune · ~ crevasse · P départ de Pingu
+    Placement sur la carte : style="--x; --y" (tuiles). Zones de flux : --zw / --zh (tuiles).
+    <p class="texte"> : --ch = largeur en caractères (1 caractère = 1 tuile).
+    data-par = nombre d'actions de la solution de référence (3 glaçons).
+  -->
+
+  <!-- 1 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-1" data-titre="Atterrissage" data-lieu="Sossusvlei" data-par="13"
+    data-bot="Bienvenue dans le Namib, Pingu. Une caisse bloque le passage : Espace pour la prendre, Maj + flèche pour te tourner, Espace pour la poser. Puis E sur la piste d’extraction.">
+    <pre class="terrain">
+##########
+#P.......#
+#........#
+####.#####
+#........#
+#........#
+##########
+    </pre>
+    <div class="caisse libre" style="--x:4; --y:3"></div>
+    <form id="extraction" class="extraction" style="--x:8; --y:5"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 2 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-2" data-titre="Le rail" data-lieu="Sossusvlei" data-par="14"
+    data-bot="Ce rail est un &lt;ul&gt;. Ses &lt;li&gt; se serrent toujours vers le haut. Le rocher est ancré : impossible à soulever… mais il suit le flux.">
+    <pre class="terrain">
+##########
+#P...#####
+#....#####
+#....#####
+#........#
+#....#####
+##########
+    </pre>
+    <ul class="zone" style="--x:4; --y:1; --zw:1; --zh:5">
+      <li><div class="caisse"></div></li>
+      <li><div class="caisse"></div></li>
+      <li><div class="caisse"></div></li>
+      <li><div class="rocher ancre"></div></li>
+      <li><div class="caisse"></div></li>
+    </ul>
+    <form id="extraction" class="extraction" style="--x:8; --y:4"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 3 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-3" data-titre="Toboggan" data-lieu="Big Daddy" data-par="23"
+    data-bot="Sur les dunes, Pingu glisse sur le ventre jusqu’au prochain obstacle. Il faudrait un butoir au bon endroit…">
+    <pre class="terrain">
+##########
+#P.......#
+#.##=#####
+#.##=#####
+#.##=...##
+#...=#####
+####=#####
+####.#####
+##########
+    </pre>
+    <div class="caisse libre" style="--x:3; --y:1"></div>
+    <form id="extraction" class="extraction" style="--x:7; --y:4"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 4 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-4" data-titre="Insertion" data-lieu="Sossusvlei" data-par="20"
+    data-bot="Poser, c’est insérer AVANT l’élément visé : tout ce qui suit est poussé. Même ce qui est ancré.">
+    <pre class="terrain">
+##########
+#P.......#
+#....#=###
+#....#=###
+#....#=..#
+#.....=###
+######=###
+######.###
+##########
+    </pre>
+    <ul class="zone h" style="--x:4; --y:5; --zw:3; --zh:1">
+      <li><div class="rocher ancre"></div></li>
+    </ul>
+    <div class="caisse libre" style="--x:2; --y:2"></div>
+    <div class="caisse libre" style="--x:3; --y:3"></div>
+    <form id="extraction" class="extraction" style="--x:8; --y:4"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 5 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-5" data-titre="Le Namib est vieux" data-lieu="Deadvlei" data-par="14"
+    data-bot="Ce mur est un &lt;p&gt;. Chaque lettre occupe une tuile, chaque espace est un passage. Les mots gravés ne bougent pas, les autres oui.">
+    <pre class="terrain">
+##########
+#P.......#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+##########
+    </pre>
+    <p class="zone texte" style="--x:1; --y:3; --zw:8; --zh:3; --ch:8"><span class="mot ancre">LE</span> <span class="mot">NAMIB</span> <span class="mot ancre">EST</span> <span class="mot ancre">TRES</span> <span class="mot ancre">VIEUX</span></p>
+    <form id="extraction" class="extraction" style="--x:8; --y:7"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 6 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-6" data-titre="Ajouter pour ouvrir" data-lieu="Deadvlei" data-par="19"
+    data-bot="Tout est gravé dans ce paragraphe. Impossible d’enlever un mot… mais rien n’interdit d’en ajouter un.">
+    <pre class="terrain">
+##########
+#P.......#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+##########
+    </pre>
+    <p class="zone texte" style="--x:5; --y:2; --zw:4; --zh:1; --ch:4"><span class="mot">TRES</span></p>
+    <p class="zone texte" style="--x:1; --y:4; --zw:8; --zh:4; --ch:8"><span class="mot ancre">LE</span> <span class="mot ancre">NAMIB</span> <span class="mot ancre">EST</span> <span class="mot ancre">VIEUX</span></p>
+    <form id="extraction" class="extraction" style="--x:8; --y:9"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 7 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-7" data-titre="Une ligne de trop" data-lieu="Skeleton Coast" data-par="14"
+    data-bot="L’épave sous ce paragraphe est dans le même flux : si le texte perd une ligne, elle remonte d’autant.">
+    <pre class="terrain">
+############
+#########.P#
+##.........#
+##.........#
+##.........#
+#..........#
+##.........#
+############
+    </pre>
+    <div class="zone flux" style="--x:2; --y:2; --zw:7; --zh:5">
+      <p class="texte" style="--ch:7"><span class="mot ancre">SOL</span> <span class="mot">SEC</span> <span class="mot ancre">EAU</span> <span class="mot ancre">RARE</span></p>
+      <div class="rocher epave" style="--w:7"></div>
+    </div>
+    <form id="extraction" class="extraction" style="--x:1; --y:5"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 8 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-8" data-titre="Le pont télescopique" data-lieu="Kuiseb" data-par="12"
+    data-bot="Un &lt;details&gt; fermé ne montre que son &lt;summary&gt;. Ouvre-le (E) : son contenu se déploie dans le flux.">
+    <pre class="terrain">
+##########
+#P.~~~~..#
+#..~~~~..#
+#..~~~~..#
+#..~~~~..#
+#..~~~~..#
+##########
+    </pre>
+    <div class="zone flux h" style="--x:1; --y:3; --zw:6; --zh:1">
+      <details>
+        <summary>Pont</summary>
+        <div class="contenu"><div class="pont"></div><div class="pont"></div><div class="pont"></div><div class="pont"></div><div class="pont"></div></div>
+      </details>
+    </div>
+    <form id="extraction" class="extraction" style="--x:8; --y:5"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 9 ─────────────────────────────────────────────────────────── -->
+  <template id="niveau-9" data-titre="Le cric" data-lieu="Big Daddy" data-par="21"
+    data-bot="Ce qu’on range dans un &lt;details&gt; fermé ne prend aucune place… jusqu’à l’ouverture. Le rocher doit finir pile dans la pente.">
+    <pre class="terrain">
+##########
+#P....####
+#....=####
+#.###=.###
+#....=####
+#####=####
+#####=####
+#####.####
+##########
+    </pre>
+    <div class="zone flux h" style="--x:1; --y:4; --zw:5; --zh:1">
+      <details>
+        <summary>Tente</summary>
+        <div class="contenu"><div class="toile"></div></div>
+      </details>
+      <div class="rocher"></div>
+    </div>
+    <div class="caisse libre" style="--x:2; --y:2"></div>
+    <div class="caisse libre" style="--x:3; --y:2"></div>
+    <form id="extraction" class="extraction" style="--x:6; --y:3"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 10 ────────────────────────────────────────────────────────── -->
+  <template id="niveau-10" data-titre="Pont-levis" data-lieu="Skeleton Coast" data-par="14"
+    data-bot="Ce &lt;button&gt; est relié au pont par commandfor : il le commande à distance. Ne reste pas dessus quand il se replie.">
+    <pre class="terrain">
+###########
+#P.~~~.####
+#..~~~.####
+#..~~~....#
+#..~~~#####
+###########
+    </pre>
+    <div class="zone flux h" style="--x:1; --y:3; --zw:7; --zh:1">
+      <details id="pont">
+        <summary>Pont</summary>
+        <div class="contenu"><div class="pont"></div><div class="pont"></div><div class="pont"></div><div class="pont"></div><div class="pont"></div></div>
+      </details>
+      <div class="rocher generateur"></div>
+    </div>
+    <button type="button" class="console" commandfor="pont" command="--basculer" style="--x:6; --y:1">Pont</button>
+    <form id="extraction" class="extraction" style="--x:9; --y:3"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 11 ────────────────────────────────────────────────────────── -->
+  <template id="niveau-11" data-titre="Checklist" data-lieu="Walvis Bay" data-par="41"
+    data-bot="La piste d’extraction est un &lt;form&gt;. Ses deux capteurs sont required : le navigateur refusera la soumission tant qu’ils ne sont pas cochés.">
+    <pre class="terrain">
+##########
+#P.......#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+##########
+    </pre>
+    <p class="zone texte" style="--x:1; --y:3; --zw:8; --zh:2; --ch:8"><span class="mot ancre">SOL</span> <span class="mot">TRES</span> <span class="mot ancre">SECHE</span></p>
+    <input type="checkbox" class="capteur" required form="extraction" title="Capteur de température" style="--x:1; --y:5">
+    <p class="zone texte" style="--x:1; --y:6; --zw:8; --zh:4; --ch:8"><span class="mot ancre">LE</span> <span class="mot ancre">NAMIB</span> <span class="mot ancre">EST</span> <span class="mot ancre">VIEUX</span></p>
+    <input type="checkbox" class="capteur" required form="extraction" title="Capteur d’humidité" style="--x:1; --y:10">
+    <form id="extraction" class="extraction" style="--x:8; --y:11"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <!-- 12 ────────────────────────────────────────────────────────── -->
+  <template id="niveau-12" data-titre="Échafaudage" data-lieu="Canyon du Kuiseb" data-par="10"
+    data-bot="Cet échafaudage est une &lt;table&gt; : chaque &lt;td&gt; est une planche praticable. Une rangée trop courte laisse un vide au bout.">
+    <pre class="terrain">
+##########
+##~~~~~###
+##~~~~~..#
+#P~~~~~###
+##~~~~~###
+##~~~~~###
+##########
+    </pre>
+    <table class="zone" style="--x:2; --y:2; --zw:5; --zh:3">
+      <colgroup><col><col><col><col><col></colgroup>
+      <tr><td class="planche"></td><td class="planche"></td><td class="planche"></td></tr>
+      <tr><td class="planche"></td><td class="planche"></td><td class="planche"></td><td class="planche"></td><td class="planche"></td></tr>
+      <tr><td class="planche"></td><td class="planche" colspan="2"></td></tr>
+    </table>
+    <form id="extraction" class="extraction" style="--x:8; --y:2"><button type="submit" class="decoller">Décoller</button></form>
+  </template>
+
+  <script src="js/assets.js"></script>
+  <script src="js/monde.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/rendu.js"></script>
+  <script src="js/jeu.js"></script>
+</body>
+</html>
