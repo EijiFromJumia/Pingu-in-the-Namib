@@ -9,35 +9,35 @@
 
   PG.ASSETS = {
     // Pingu, vu de dessus, une image par direction
-    pingu_haut: null,
-    pingu_bas: null,
-    pingu_gauche: null,
-    pingu_droite: null,
-    pingu_glisse: null, // à plat ventre sur une dune (optionnel)
+    pingu_haut: 'assets/pingu_haut.png',
+    pingu_bas: 'assets/pingu_bas.png',
+    pingu_gauche: 'assets/pingu_gauche.png',
+    pingu_droite: 'assets/pingu_droite.png',
+    pingu_glisse: 'assets/pingu_glisse.png', // à plat ventre sur une dune (optionnel)
 
     // Terrain (tuiles carrées, raccordables)
-    sable: null,
-    dune: null,
-    roche: null,
-    crevasse: null,
+    sable: 'assets/sable.png',
+    dune: 'assets/dune.png',
+    roche: 'assets/roche.png',
+    crevasse: 'assets/crevasse.png',
 
     // Objets
-    caisse: null,
-    rocher: null,
-    epave: null, // texture horizontale répétée
-    mot: null, // texture de bloc de grès, répétée par lettre
-    mot_grave: null,
-    tente: null, // <summary> fermé
-    tente_ouverte: null, // <summary> ouvert
-    toile: null,
-    pont: null,
-    planche: null,
-    console: null,
-    capteur: null,
-    capteur_actif: null,
-    piste: null, // bouton d'extraction
-    glacon: null,
-    kps_bot: null,
+    caisse: 'assets/caisse.png',
+    rocher: 'assets/rocher.png',
+    epave: 'assets/epave.png', // texture horizontale répétée
+    mot: 'assets/mot.png', // texture de bloc de grès, répétée par lettre
+    mot_grave: 'assets/mot_grave.png',
+    tente: 'assets/tente.png', // <summary> fermé
+    tente_ouverte: 'assets/tente_ouverte.png', // <summary> ouvert
+    toile: 'assets/toile.png',
+    pont: 'assets/pont.png',
+    planche: 'assets/planche.png',
+    console: 'assets/console.png',
+    capteur: 'assets/capteur.png',
+    capteur_actif: 'assets/capteur_actif.png',
+    piste: 'assets/piste.png', // bouton d'extraction
+    glacon: 'assets/glacon.png',
+    kps_bot: 'assets/kps_bot.png',
   };
 
   const SEL = {
